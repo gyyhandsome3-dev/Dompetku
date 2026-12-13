@@ -1,0 +1,42 @@
+
+name: Build DompetKu APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - utama
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Siapkan Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Siapkan Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Ekstrak proyek
+        run: |
+          unzip -o DompetKu_Android_Starter.zip -d extracted
+
+      - name: Build APK
+        run: |
+          chmod +x $(find extracted -name gradlew -type f | head -1)
+          GRADLEW=$(find extracted -name gradlew -type f | head -1)
+          cd "$(dirname "$GRADLEW")"
+          ./gradlew assembleDebug
+
+      - name: Simpan APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DompetKu-APK
+          path: extracted/**/build/outputs/apk/debug/*.apk
